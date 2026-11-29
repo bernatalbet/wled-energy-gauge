@@ -1,4 +1,4 @@
-"""WLED Energy Gauge: muestra el balance con la red y la batería en una tira WLED."""
+"""WLED Energy Gauge: shows grid balance and battery level on a WLED strip."""
 
 from __future__ import annotations
 

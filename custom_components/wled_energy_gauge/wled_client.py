@@ -1,4 +1,4 @@
-"""Cliente mínimo para la API JSON de WLED."""
+"""Minimal client for the WLED JSON API."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ TIMEOUT = aiohttp.ClientTimeout(total=5)
 
 
 class WledClient:
-    """Habla con un WLED por HTTP (API JSON)."""
+    """Talks to a WLED over HTTP (JSON API)."""
 
     def __init__(self, session: aiohttp.ClientSession, host: str) -> None:
         self._session = session

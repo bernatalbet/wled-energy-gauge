@@ -1,4 +1,4 @@
-"""Constantes del WLED Energy Gauge."""
+"""Constants for WLED Energy Gauge."""
 
 DOMAIN = "wled_energy_gauge"
 
@@ -33,6 +33,6 @@ DEFAULTS = {
     CONF_ON_TIME: "07:00:00",
 }
 
-# Valores por defecto si no se puede leer la lista del WLED
+# Fallback values if the effect/palette list can't be read from the WLED
 FALLBACK_FX_PERCENT = 98
 FALLBACK_PAL_COLOR1 = 2

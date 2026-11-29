@@ -1,4 +1,4 @@
-"""Lógica del indicador: lee los sensores de HA y envía el estado al WLED."""
+"""Gauge logic: reads the HA sensors and sends the state to the WLED."""
 
 from __future__ import annotations
 
@@ -42,15 +42,15 @@ from .wled_client import WledClient
 
 _LOGGER = logging.getLogger(__name__)
 
-# Cada cuánto se reenvía el estado completo (corrige mensajes perdidos,
-# reinicios del WLED y cambios de horario).
+# How often the full state is re-sent (recovers from lost messages,
+# WLED reboots and schedule changes).
 RECONCILE_INTERVAL = timedelta(seconds=30)
 
 _POWER_FACTORS = {"W": 1.0, "kW": 1000.0, "MW": 1_000_000.0}
 
 
 class WLEDEnergyGaugeController:
-    """Calcula lo que debe mostrar la tira y lo envía al WLED."""
+    """Works out what the strip should show and sends it to the WLED."""
 
     def __init__(
         self, hass: HomeAssistant, entry: ConfigEntry, client: WledClient
@@ -75,7 +75,7 @@ class WLEDEnergyGaugeController:
             function=self._async_update_if_changed,
         )
 
-    # --- ciclo de vida -------------------------------------------------
+    # --- lifecycle -----------------------------------------------------
 
     async def async_start(self) -> None:
         tracked = [
@@ -111,7 +111,7 @@ class WLEDEnergyGaugeController:
     async def _async_update_if_changed(self) -> None:
         await self.async_update(force=False)
 
-    # --- envío ---------------------------------------------------------
+    # --- sending -------------------------------------------------------
 
     async def async_update(self, force: bool) -> None:
         async with self._lock:
@@ -124,14 +124,14 @@ class WLEDEnergyGaugeController:
                 await self._client.async_set_state(payload)
             except (aiohttp.ClientError, TimeoutError, ValueError, KeyError) as err:
                 self._last_payload = None
-                self._led_count = None  # volver a leer el WLED al reconectar
+                self._led_count = None  # re-read the WLED on reconnect
                 if self._available:
-                    _LOGGER.warning("No se puede contactar con el WLED: %s", err)
+                    _LOGGER.warning("Cannot reach the WLED: %s", err)
                     self._available = False
                 return
 
             if not self._available:
-                _LOGGER.info("WLED disponible de nuevo")
+                _LOGGER.info("WLED is reachable again")
                 self._available = True
             self._last_payload = payload
 
@@ -148,7 +148,7 @@ class WLEDEnergyGaugeController:
         except (aiohttp.ClientError, TimeoutError, ValueError):
             pass
 
-    # --- cálculo -------------------------------------------------------
+    # --- computation ---------------------------------------------------
 
     def _power_w(self, entity_id: str | None) -> float | None:
         if not entity_id:
@@ -235,7 +235,7 @@ class WLEDEnergyGaugeController:
         battery_pct = self._read_battery()
 
         if battery_pct is None:
-            # Toda la tira para la red, crece desde abajo
+            # Whole strip for the grid, growing from the bottom
             segs = [
                 self._segment(0, 0, n, top, grid_color, grid_pct),
                 {"id": 1, "stop": 0},
@@ -244,14 +244,14 @@ class WLEDEnergyGaugeController:
             half = n // 2
             bat_color = cfg[CONF_BATTERY_COLOR]
             if not top:
-                # LED 0 abajo: batería en la mitad inferior (crece del centro
-                # hacia abajo), red en la superior (crece del centro hacia arriba)
+                # LED 0 at the bottom: battery on the lower half (growing down from
+                # the centre), grid on the upper half (growing up from the centre)
                 segs = [
                     self._segment(0, 0, half, True, bat_color, battery_pct),
                     self._segment(1, half, n, False, grid_color, grid_pct),
                 ]
             else:
-                # LED 0 arriba: la mitad superior es la de red
+                # LED 0 at the top: the upper half is the grid
                 segs = [
                     self._segment(0, 0, half, True, grid_color, grid_pct),
                     self._segment(1, half, n, False, bat_color, battery_pct),

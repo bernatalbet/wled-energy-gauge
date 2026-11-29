@@ -1,4 +1,4 @@
-"""Asistente de configuración del WLED Energy Gauge."""
+"""Config flow for WLED Energy Gauge."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def _watts(min_v: int, max_v: int, step: int) -> selector.NumberSelector:
 
 
 def _optional_entity(key: str, values: dict[str, Any]) -> vol.Optional:
-    """Campo opcional que conserva el valor actual sin obligar a rellenarlo."""
+    """Optional field that keeps the current value without making it mandatory."""
     return vol.Optional(key, description={"suggested_value": values.get(key)})
 
 
@@ -144,7 +144,7 @@ def _flatten(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 class WLEDEnergyGaugeConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Alta del indicador: localizar el WLED y elegir los sensores."""
+    """Set up the gauge: find the WLED and pick the sensors."""
 
     VERSION = 1
 
@@ -167,7 +167,11 @@ class WLEDEnergyGaugeConfigFlow(ConfigFlow, domain=DOMAIN):
             except (aiohttp.ClientError, TimeoutError, ValueError):
                 errors["base"] = "cannot_connect"
             else:
-                await self.async_set_unique_id(format_mac(info["mac"]))
+                # A manual setup takes priority over a pending discovery of the
+                # same WLED (HA dismisses the discovery once this one finishes).
+                await self.async_set_unique_id(
+                    format_mac(info["mac"]), raise_on_progress=False
+                )
                 self._abort_if_unique_id_configured(updates={CONF_HOST: host})
                 self._host = host
                 self._name = info.get("name") or "WLED"
@@ -191,7 +195,7 @@ class WLEDEnergyGaugeConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="cannot_connect")
 
         await self.async_set_unique_id(format_mac(info["mac"]))
-        # Si el WLED cambia de IP, se actualiza sola: no hace falta DHCP fijo
+        # If the WLED gets a new IP, it is updated here: no static IP needed
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
         self._host = host
         self._name = info.get("name") or "WLED"
@@ -226,7 +230,7 @@ class WLEDEnergyGaugeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class WLEDEnergyGaugeOptionsFlow(OptionsFlow):
-    """Cambiar la configuración después ("Configurar" en la integración)."""
+    """Change the settings later ("Configure" on the integration)."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

@@ -33,6 +33,8 @@ New versions show up in *Settings → Updates*, like any other update.
 
 ## Preparing the WLED
 
+Don't use Home Assistant's built-in **WLED** integration on the same strip: both would send commands to it and fight over what it shows. Home Assistant's WLED integration still discovers the strip on its own, so in *Settings → Devices & services* click **Ignore** on its "Discovered" card. The WLED Energy Gauge card is the one to set up.
+
 The only thing you need to set is the number of LEDs in *Config → LED Preferences*. WLED's current limiter is enabled by default at about 850 mA, which is fine for a USB charger.
 
 No static IP is needed: if your router gives the WLED a new IP, Home Assistant finds it again via mDNS and updates the address.
