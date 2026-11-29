@@ -7,7 +7,7 @@ A Home Assistant integration that turns a **WLED** LED strip into a gauge of you
 - All LEDs stay lit in a dim **background colour** so you can see the scale.
 - Optional **schedule** to turn the strip off at night.
 
-You don't need to configure anything in WLED: the integration creates the segments and sets the effect, colours and strip direction. It doesn't create any entities either, so it adds nothing to your Home Assistant history.
+You don't need to configure anything in WLED: the integration creates the segments and sets the effect, colours and strip direction. It also turns off WLED's colour gamma correction and applies its own, so the background colour is the exact LED level (0 = off, 1 = dimmest). It doesn't create any entities either, so it adds nothing to your Home Assistant history.
 
 ## Installation
 

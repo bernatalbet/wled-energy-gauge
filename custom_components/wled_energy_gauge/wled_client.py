@@ -30,8 +30,17 @@ class WledClient:
     async def async_palettes(self) -> list[str]:
         return await self._get("/json/pal")
 
+    async def async_config(self) -> dict[str, Any]:
+        return await self._get("/json/cfg")
+
+    async def async_set_config(self, payload: dict[str, Any]) -> None:
+        await self._post("/json/cfg", payload)
+
     async def async_set_state(self, payload: dict[str, Any]) -> None:
+        await self._post("/json/state", payload)
+
+    async def _post(self, path: str, payload: dict[str, Any]) -> None:
         async with self._session.post(
-            self._base + "/json/state", json=payload, timeout=TIMEOUT
+            self._base + path, json=payload, timeout=TIMEOUT
         ) as resp:
             resp.raise_for_status()

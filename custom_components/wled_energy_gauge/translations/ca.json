@@ -50,7 +50,7 @@
               "led0_top": "El primer LED és a dalt"
             },
             "data_description": {
-              "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala.",
+              "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala. Valors: 0 = apagat, 1 = el mínim, 255 = el més brillant. No depèn de la brillantor.",
               "led0_top": "Activa-ho si la tira entra per dalt."
             }
           },
@@ -112,7 +112,7 @@
               "led0_top": "El primer LED és a dalt"
             },
             "data_description": {
-              "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala.",
+              "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala. Valors: 0 = apagat, 1 = el mínim, 255 = el més brillant. No depèn de la brillantor.",
               "led0_top": "Activa-ho si la tira entra per dalt."
             }
           },

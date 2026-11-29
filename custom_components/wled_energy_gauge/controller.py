@@ -48,6 +48,14 @@ RECONCILE_INTERVAL = timedelta(seconds=30)
 
 _POWER_FACTORS = {"W": 1.0, "kW": 1000.0, "MW": 1_000_000.0}
 
+# WLED's colour gamma correction is a single global setting, and its global
+# brightness scales every colour. Both make dim colours unpredictable (low
+# values are rounded to off), so we turn WLED's colour gamma off, send WLED
+# brightness 255 and do the colour maths here instead:
+#  - bar colours get our own gamma and the configured brightness;
+#  - the background is sent as-is, so 0 = off and 1..255 is the exact LED level.
+GAMMA = 2.2
+
 
 class WLEDEnergyGaugeController:
     """Works out what the strip should show and sends it to the WLED."""
@@ -137,6 +145,7 @@ class WLEDEnergyGaugeController:
 
     async def _async_load_device(self) -> None:
         info = await self._client.async_info()
+        await self._async_disable_color_gamma()
         self._led_count = int(info["leds"]["count"])
         try:
             effects = await self._client.async_effects()
@@ -147,6 +156,17 @@ class WLEDEnergyGaugeController:
                 self._pal = palettes.index("* Color 1")
         except (aiohttp.ClientError, TimeoutError, ValueError):
             pass
+
+    async def _async_disable_color_gamma(self) -> None:
+        """Turn off WLED's colour gamma (a value of 1.0 means off).
+
+        Only written when needed: saving the WLED config writes to its flash.
+        """
+        cfg = await self._client.async_config()
+        gamma = cfg.get("light", {}).get("gc", {}).get("col", 1.0)
+        if float(gamma) > 1.0:
+            _LOGGER.info("Turning off WLED colour gamma correction (was %s)", gamma)
+            await self._client.async_set_config({"light": {"gc": {"col": 1.0}}})
 
     # --- computation ---------------------------------------------------
 
@@ -209,8 +229,27 @@ class WLEDEnergyGaugeController:
             "fx": self._fx,
             "pal": self._pal,
             "ix": pct,
-            "col": [list(color), list(self._cfg[CONF_BACKGROUND]), [0, 0, 0]],
+            "col": [
+                self._bar_color(color),
+                [int(c) for c in self._cfg[CONF_BACKGROUND]],
+                [0, 0, 0],
+            ],
         }
+
+    def _bar_color(self, color) -> list[int]:
+        """Apply gamma and the configured brightness to a bar colour.
+
+        A channel that is on never drops to 0, so dim brightness keeps the hue.
+        """
+        scale = int(self._cfg[CONF_BRIGHTNESS]) / 255
+        out = []
+        for c in color:
+            c = int(c)
+            if c <= 0:
+                out.append(0)
+                continue
+            out.append(max(1, round(255 * (c / 255) ** GAMMA * scale)))
+        return out
 
     def _build_payload(self) -> dict[str, Any]:
         if not self._is_active():
@@ -258,4 +297,5 @@ class WLEDEnergyGaugeController:
                 ]
             segs.append({"id": 2, "stop": 0})
 
-        return {"on": True, "bri": int(cfg[CONF_BRIGHTNESS]), "seg": segs}
+        # Brightness is already applied to the bar colours (see _bar_color)
+        return {"on": True, "bri": 255, "seg": segs}

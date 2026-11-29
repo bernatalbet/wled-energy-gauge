@@ -50,7 +50,7 @@
               "led0_top": "El primer LED está arriba"
             },
             "data_description": {
-              "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala.",
+              "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala. Valores: 0 = apagado, 1 = el mínimo encendido, 255 = el más brillante. No depende del brillo.",
               "led0_top": "Actívalo si la tira entra por arriba."
             }
           },
@@ -112,7 +112,7 @@
               "led0_top": "El primer LED está arriba"
             },
             "data_description": {
-              "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala.",
+              "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala. Valores: 0 = apagado, 1 = el mínimo encendido, 255 = el más brillante. No depende del brillo.",
               "led0_top": "Actívalo si la tira entra por arriba."
             }
           },

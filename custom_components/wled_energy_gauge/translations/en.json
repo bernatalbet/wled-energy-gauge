@@ -50,7 +50,7 @@
               "led0_top": "First LED is at the top"
             },
             "data_description": {
-              "background_color": "All LEDs stay lit in this dim colour so you can see the scale.",
+              "background_color": "All LEDs stay lit in this dim colour so you can see the scale. LED levels: 0 = off, 1 = the dimmest possible, 255 = the brightest. Not affected by brightness.",
               "led0_top": "Enable if the strip is fed from the top."
             }
           },
@@ -112,7 +112,7 @@
               "led0_top": "First LED is at the top"
             },
             "data_description": {
-              "background_color": "All LEDs stay lit in this dim colour so you can see the scale.",
+              "background_color": "All LEDs stay lit in this dim colour so you can see the scale. LED levels: 0 = off, 1 = the dimmest possible, 255 = the brightest. Not affected by brightness.",
               "led0_top": "Enable if the strip is fed from the top."
             }
           },
