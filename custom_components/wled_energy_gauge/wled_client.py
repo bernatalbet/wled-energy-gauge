@@ -30,6 +30,9 @@ class WledClient:
     async def async_palettes(self) -> list[str]:
         return await self._get("/json/pal")
 
+    async def async_presets(self) -> dict[str, Any]:
+        return await self._get("/presets.json")
+
     async def async_config(self) -> dict[str, Any]:
         return await self._get("/json/cfg")
 

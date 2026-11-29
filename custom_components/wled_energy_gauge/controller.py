@@ -56,6 +56,11 @@ _POWER_FACTORS = {"W": 1.0, "kW": 1000.0, "MW": 1_000_000.0}
 #  - the background is sent as-is, so 0 = off and 1..255 is the exact LED level.
 GAMMA = 2.2
 
+# WLED preset applied at power-on, so the strip shows only the background
+# (instead of WLED's default yellowish colour) until Home Assistant connects.
+BOOT_PRESET = 250
+BOOT_PRESET_NAME = "WLED Energy Gauge boot"
+
 
 class WLEDEnergyGaugeController:
     """Works out what the strip should show and sends it to the WLED."""
@@ -145,8 +150,14 @@ class WLEDEnergyGaugeController:
 
     async def _async_load_device(self) -> None:
         info = await self._client.async_info()
-        await self._async_disable_color_gamma()
-        self._led_count = int(info["leds"]["count"])
+        led_count = int(info["leds"]["count"])
+        cfg = await self._client.async_config()
+        await self._async_disable_color_gamma(cfg)
+        try:
+            await self._async_ensure_boot_preset(cfg, led_count)
+        except (aiohttp.ClientError, TimeoutError, ValueError, KeyError) as err:
+            _LOGGER.warning("Could not set up the WLED boot preset: %s", err)
+        self._led_count = led_count
         try:
             effects = await self._client.async_effects()
             if "Percent" in effects:
@@ -157,16 +168,76 @@ class WLEDEnergyGaugeController:
         except (aiohttp.ClientError, TimeoutError, ValueError):
             pass
 
-    async def _async_disable_color_gamma(self) -> None:
+    async def _async_disable_color_gamma(self, cfg: dict[str, Any]) -> None:
         """Turn off WLED's colour gamma (a value of 1.0 means off).
 
         Only written when needed: saving the WLED config writes to its flash.
         """
-        cfg = await self._client.async_config()
         gamma = cfg.get("light", {}).get("gc", {}).get("col", 1.0)
         if float(gamma) > 1.0:
             _LOGGER.info("Turning off WLED colour gamma correction (was %s)", gamma)
             await self._client.async_set_config({"light": {"gc": {"col": 1.0}}})
+
+    async def _async_ensure_boot_preset(
+        self, cfg: dict[str, Any], led_count: int
+    ) -> None:
+        """Make WLED boot showing only the background colour.
+
+        Saves a preset with the whole strip in the background colour and sets
+        it as the boot preset. Both are only written when they change, since
+        each write goes to the WLED's flash.
+        """
+        background = [int(c) for c in self._cfg[CONF_BACKGROUND]]
+        is_on = any(background)
+
+        presets = await self._client.async_presets()
+        current = presets.get(str(BOOT_PRESET))
+        if current and current.get("n") != BOOT_PRESET_NAME:
+            _LOGGER.warning(
+                "WLED preset %s is in use (%s); not setting a boot preset",
+                BOOT_PRESET,
+                current.get("n"),
+            )
+            return
+
+        seg = (current or {}).get("seg") or [{}]
+        up_to_date = (
+            current is not None
+            and current.get("on") == is_on
+            and seg[0].get("stop") == led_count
+            and seg[0].get("col", [[]])[0][:3] == background
+        )
+        if not up_to_date:
+            _LOGGER.info("Saving WLED boot preset (background %s)", background)
+            # The state sent with "psave" is applied and then stored as the preset
+            await self._client.async_set_state(
+                {
+                    "on": is_on,
+                    "bri": 255,
+                    "seg": [
+                        {
+                            "id": 0,
+                            "start": 0,
+                            "stop": led_count,
+                            "fx": 0,
+                            "col": [background, [0, 0, 0], [0, 0, 0]],
+                        },
+                        {"id": 1, "stop": 0},
+                        {"id": 2, "stop": 0},
+                    ],
+                    "psave": BOOT_PRESET,
+                    "n": BOOT_PRESET_NAME,
+                    "ib": True,
+                    "sb": True,
+                }
+            )
+            # WLED stores the preset in its main loop: give it time before the
+            # gauge state is sent, or that would be saved instead
+            await asyncio.sleep(2)
+
+        if cfg.get("def", {}).get("ps") != BOOT_PRESET:
+            _LOGGER.info("Setting WLED boot preset to %s", BOOT_PRESET)
+            await self._client.async_set_config({"def": {"ps": BOOT_PRESET}})
 
     # --- computation ---------------------------------------------------
 
