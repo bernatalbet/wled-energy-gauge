@@ -11,14 +11,25 @@ You don't need to configure anything in WLED: the integration creates the segmen
 
 ## Installation
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bernatalbet&repository=wled-energy-gauge&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bernatalbet&repository=wled-energy-gauge&category=integration)
 
-1. In HACS: ⋮ menu → **Custom repositories** → paste this repository's URL, type **Integration**.
-2. Search for "WLED Energy Gauge", download it and **restart Home Assistant**.
+1. Click the button above. Home Assistant opens *Settings → Marketplace* and offers to add this repository as a **custom repository** (you may be asked to connect your GitHub account first).
+2. Install "WLED Energy Gauge" and **restart Home Assistant**.
 3. If the WLED is on the same network, it shows up as **Discovered** in *Settings → Devices & services*. If it doesn't, click *Add integration* → "WLED Energy Gauge" and enter its hostname (e.g. `energy-gauge.local`) or IP.
 4. Pick the grid power sensor, your contracted power and, if you have one, the battery sensor.
 
 To change anything later, open the integration and click **Configure**.
+
+New versions show up in *Settings → Updates*, like any other update.
+
+<details>
+<summary>Home Assistant older than 2026.11 (HACS)</summary>
+
+1. In HACS: ⋮ menu → **Custom repositories** → paste `https://github.com/bernatalbet/wled-energy-gauge`, type **Integration**.
+2. Search for "WLED Energy Gauge", download it and **restart Home Assistant**.
+3. Continue with step 3 above.
+
+</details>
 
 ## Preparing the WLED
 
