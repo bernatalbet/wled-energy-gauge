@@ -1,0 +1,37 @@
+# WLED Energy Gauge
+
+A Home Assistant integration that turns a **WLED** LED strip into a gauge of your home's energy balance:
+
+- **Red**: you are importing from the grid. **Green**: you are exporting. The bar reaches 100 % at your contracted power.
+- **Blue** (optional): battery %. If you set a battery sensor, the strip is split in two and both bars grow from the centre: grid upwards, battery downwards.
+- All LEDs stay lit in a dim **background colour** so you can see the scale.
+- Optional **schedule** to turn the strip off at night.
+
+You don't need to configure anything in WLED: the integration creates the segments and sets the effect, colours and strip direction. It doesn't create any entities either, so it adds nothing to your Home Assistant history.
+
+## Installation
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bernatalbet&repository=wled-energy-gauge&category=integration)
+
+1. In HACS: ⋮ menu → **Custom repositories** → paste this repository's URL, type **Integration**.
+2. Search for "WLED Energy Gauge", download it and **restart Home Assistant**.
+3. If the WLED is on the same network, it shows up as **Discovered** in *Settings → Devices & services*. If it doesn't, click *Add integration* → "WLED Energy Gauge" and enter its hostname (e.g. `energy-gauge.local`) or IP.
+4. Pick the grid power sensor, your contracted power and, if you have one, the battery sensor.
+
+To change anything later, open the integration and click **Configure**.
+
+## Preparing the WLED
+
+The only thing you need to set is the number of LEDs in *Config → LED Preferences*. WLED's current limiter is enabled by default at about 850 mA, which is fine for a USB charger.
+
+No static IP is needed: if your router gives the WLED a new IP, Home Assistant finds it again via mDNS and updates the address.
+
+## Sensors
+
+| Your setup | What to choose |
+|---|---|
+| One signed grid sensor (positive = importing) | Just the grid power sensor |
+| One signed grid sensor with the opposite sign | The grid power sensor + **Invert sign** |
+| Two positive sensors (import and export) | Import as the grid power sensor + export as the **Export sensor** |
+
+Sensors in W or kW are both accepted.

@@ -1,0 +1,131 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connectar amb el WLED",
+        "description": "Escriu el nom (p. ex. led-plaques-menjador.local) o la IP del controlador WLED.",
+        "data": {
+          "host": "Nom o IP del WLED"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "WLED trobat",
+        "description": "Vols fer servir **{name}** com a indicador d'energia?"
+      },
+      "settings": {
+        "title": "Configurar l'indicador",
+        "sections": {
+          "grid": {
+            "name": "Xarxa elèctrica",
+            "data": {
+              "grid_sensor": "Sensor de potència de xarxa",
+              "export_sensor": "Sensor d'exportació (opcional)",
+              "invert_sign": "Invertir signe",
+              "contracted_power": "Potència contractada",
+              "deadband": "Zona morta",
+              "import_color": "Color important",
+              "export_color": "Color exportant"
+            },
+            "description": "Vermell = important de la xarxa, verd = exportant. La barra arriba al 100 % amb la potència contractada.",
+            "data_description": {
+              "grid_sensor": "Positiu quan importes. Si el teu comptador ho dona al revés, activa «Invertir signe».",
+              "export_sensor": "Només si importació i exportació venen en dos sensors positius.",
+              "deadband": "Per sota d'aquesta potència la barra queda a 0 (evita parpellejos)."
+            }
+          },
+          "battery": {
+            "name": "Bateria (opcional)",
+            "data": {
+              "battery_sensor": "Sensor de bateria (%)",
+              "battery_color": "Color bateria"
+            },
+            "description": "Si tries un sensor, la tira es parteix en dues: bateria en una meitat i xarxa a l'altra, creixent des del centre."
+          },
+          "display": {
+            "name": "Aspecte",
+            "data": {
+              "brightness": "Brillantor",
+              "background_color": "Color de fons",
+              "led0_top": "El primer LED és a dalt"
+            },
+            "data_description": {
+              "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala.",
+              "led0_top": "Activa-ho si la tira entra per dalt."
+            }
+          },
+          "schedule": {
+            "name": "Horari",
+            "data": {
+              "schedule_enabled": "Apagar per horari",
+              "off_time": "Hora d'apagada",
+              "on_time": "Hora d'encesa"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No es pot connectar amb el WLED. Comprova el nom o la IP."
+    },
+    "abort": {
+      "already_configured": "Aquest WLED ja està configurat.",
+      "cannot_connect": "No es pot connectar amb el WLED. Comprova el nom o la IP."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurar l'indicador",
+        "sections": {
+          "grid": {
+            "name": "Xarxa elèctrica",
+            "data": {
+              "grid_sensor": "Sensor de potència de xarxa",
+              "export_sensor": "Sensor d'exportació (opcional)",
+              "invert_sign": "Invertir signe",
+              "contracted_power": "Potència contractada",
+              "deadband": "Zona morta",
+              "import_color": "Color important",
+              "export_color": "Color exportant"
+            },
+            "description": "Vermell = important de la xarxa, verd = exportant. La barra arriba al 100 % amb la potència contractada.",
+            "data_description": {
+              "grid_sensor": "Positiu quan importes. Si el teu comptador ho dona al revés, activa «Invertir signe».",
+              "export_sensor": "Només si importació i exportació venen en dos sensors positius.",
+              "deadband": "Per sota d'aquesta potència la barra queda a 0 (evita parpellejos)."
+            }
+          },
+          "battery": {
+            "name": "Bateria (opcional)",
+            "data": {
+              "battery_sensor": "Sensor de bateria (%)",
+              "battery_color": "Color bateria"
+            },
+            "description": "Si tries un sensor, la tira es parteix en dues: bateria en una meitat i xarxa a l'altra, creixent des del centre."
+          },
+          "display": {
+            "name": "Aspecte",
+            "data": {
+              "brightness": "Brillantor",
+              "background_color": "Color de fons",
+              "led0_top": "El primer LED és a dalt"
+            },
+            "data_description": {
+              "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala.",
+              "led0_top": "Activa-ho si la tira entra per dalt."
+            }
+          },
+          "schedule": {
+            "name": "Horari",
+            "data": {
+              "schedule_enabled": "Apagar per horari",
+              "off_time": "Hora d'apagada",
+              "on_time": "Hora d'encesa"
+            }
+          }
+        }
+      }
+    }
+  }
+}

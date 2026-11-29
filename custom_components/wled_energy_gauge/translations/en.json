@@ -1,0 +1,131 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connect to WLED",
+        "description": "Enter the hostname (e.g. energy-gauge.local) or IP of the WLED controller.",
+        "data": {
+          "host": "WLED hostname or IP"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "WLED found",
+        "description": "Use **{name}** as an energy gauge?"
+      },
+      "settings": {
+        "title": "Configure the indicator",
+        "sections": {
+          "grid": {
+            "name": "Grid",
+            "data": {
+              "grid_sensor": "Grid power sensor",
+              "export_sensor": "Export sensor (optional)",
+              "invert_sign": "Invert sign",
+              "contracted_power": "Contracted power",
+              "deadband": "Deadband",
+              "import_color": "Import colour",
+              "export_color": "Export colour"
+            },
+            "description": "Red = importing from the grid, green = exporting. The bar reaches 100 % at the contracted power.",
+            "data_description": {
+              "grid_sensor": "Positive when importing. If your meter reports the opposite, enable «Invert sign».",
+              "export_sensor": "Only if import and export come as two positive sensors.",
+              "deadband": "Below this power the bar stays at 0 (avoids flicker)."
+            }
+          },
+          "battery": {
+            "name": "Battery (optional)",
+            "data": {
+              "battery_sensor": "Battery sensor (%)",
+              "battery_color": "Battery colour"
+            },
+            "description": "If you pick a sensor, the strip is split in two: battery on one half, grid on the other, growing from the centre."
+          },
+          "display": {
+            "name": "Appearance",
+            "data": {
+              "brightness": "Brightness",
+              "background_color": "Background colour",
+              "led0_top": "First LED is at the top"
+            },
+            "data_description": {
+              "background_color": "All LEDs stay lit in this dim colour so you can see the scale.",
+              "led0_top": "Enable if the strip is fed from the top."
+            }
+          },
+          "schedule": {
+            "name": "Schedule",
+            "data": {
+              "schedule_enabled": "Turn off on a schedule",
+              "off_time": "Off time",
+              "on_time": "On time"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to WLED. Check the hostname or IP."
+    },
+    "abort": {
+      "already_configured": "This WLED is already configured.",
+      "cannot_connect": "Cannot connect to WLED. Check the hostname or IP."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure the indicator",
+        "sections": {
+          "grid": {
+            "name": "Grid",
+            "data": {
+              "grid_sensor": "Grid power sensor",
+              "export_sensor": "Export sensor (optional)",
+              "invert_sign": "Invert sign",
+              "contracted_power": "Contracted power",
+              "deadband": "Deadband",
+              "import_color": "Import colour",
+              "export_color": "Export colour"
+            },
+            "description": "Red = importing from the grid, green = exporting. The bar reaches 100 % at the contracted power.",
+            "data_description": {
+              "grid_sensor": "Positive when importing. If your meter reports the opposite, enable «Invert sign».",
+              "export_sensor": "Only if import and export come as two positive sensors.",
+              "deadband": "Below this power the bar stays at 0 (avoids flicker)."
+            }
+          },
+          "battery": {
+            "name": "Battery (optional)",
+            "data": {
+              "battery_sensor": "Battery sensor (%)",
+              "battery_color": "Battery colour"
+            },
+            "description": "If you pick a sensor, the strip is split in two: battery on one half, grid on the other, growing from the centre."
+          },
+          "display": {
+            "name": "Appearance",
+            "data": {
+              "brightness": "Brightness",
+              "background_color": "Background colour",
+              "led0_top": "First LED is at the top"
+            },
+            "data_description": {
+              "background_color": "All LEDs stay lit in this dim colour so you can see the scale.",
+              "led0_top": "Enable if the strip is fed from the top."
+            }
+          },
+          "schedule": {
+            "name": "Schedule",
+            "data": {
+              "schedule_enabled": "Turn off on a schedule",
+              "off_time": "Off time",
+              "on_time": "On time"
+            }
+          }
+        }
+      }
+    }
+  }
+}

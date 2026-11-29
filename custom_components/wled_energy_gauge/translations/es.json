@@ -1,0 +1,131 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Conectar con el WLED",
+        "description": "Escribe el nombre (p. ej. led-placas-comedor.local) o la IP del controlador WLED.",
+        "data": {
+          "host": "Nombre o IP del WLED"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "WLED encontrado",
+        "description": "¿Usar **{name}** como indicador de energía?"
+      },
+      "settings": {
+        "title": "Configurar el indicador",
+        "sections": {
+          "grid": {
+            "name": "Red eléctrica",
+            "data": {
+              "grid_sensor": "Sensor de potencia de red",
+              "export_sensor": "Sensor de exportación (opcional)",
+              "invert_sign": "Invertir signo",
+              "contracted_power": "Potencia contratada",
+              "deadband": "Zona muerta",
+              "import_color": "Color importando",
+              "export_color": "Color exportando"
+            },
+            "description": "Rojo = importando de la red, verde = exportando. La barra llega al 100 % con la potencia contratada.",
+            "data_description": {
+              "grid_sensor": "Positivo cuando importas. Si tu contador lo da al revés, activa «Invertir signo».",
+              "export_sensor": "Solo si importación y exportación vienen en dos sensores positivos.",
+              "deadband": "Por debajo de esta potencia la barra queda a 0 (evita parpadeos)."
+            }
+          },
+          "battery": {
+            "name": "Batería (opcional)",
+            "data": {
+              "battery_sensor": "Sensor de batería (%)",
+              "battery_color": "Color batería"
+            },
+            "description": "Si eliges un sensor, la tira se parte en dos: batería en una mitad y red en la otra, creciendo desde el centro."
+          },
+          "display": {
+            "name": "Aspecto",
+            "data": {
+              "brightness": "Brillo",
+              "background_color": "Color de fondo",
+              "led0_top": "El primer LED está arriba"
+            },
+            "data_description": {
+              "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala.",
+              "led0_top": "Actívalo si la tira entra por arriba."
+            }
+          },
+          "schedule": {
+            "name": "Horario",
+            "data": {
+              "schedule_enabled": "Apagar por horario",
+              "off_time": "Hora de apagado",
+              "on_time": "Hora de encendido"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se puede conectar con el WLED. Comprueba el nombre o la IP."
+    },
+    "abort": {
+      "already_configured": "Este WLED ya está configurado.",
+      "cannot_connect": "No se puede conectar con el WLED. Comprueba el nombre o la IP."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurar el indicador",
+        "sections": {
+          "grid": {
+            "name": "Red eléctrica",
+            "data": {
+              "grid_sensor": "Sensor de potencia de red",
+              "export_sensor": "Sensor de exportación (opcional)",
+              "invert_sign": "Invertir signo",
+              "contracted_power": "Potencia contratada",
+              "deadband": "Zona muerta",
+              "import_color": "Color importando",
+              "export_color": "Color exportando"
+            },
+            "description": "Rojo = importando de la red, verde = exportando. La barra llega al 100 % con la potencia contratada.",
+            "data_description": {
+              "grid_sensor": "Positivo cuando importas. Si tu contador lo da al revés, activa «Invertir signo».",
+              "export_sensor": "Solo si importación y exportación vienen en dos sensores positivos.",
+              "deadband": "Por debajo de esta potencia la barra queda a 0 (evita parpadeos)."
+            }
+          },
+          "battery": {
+            "name": "Batería (opcional)",
+            "data": {
+              "battery_sensor": "Sensor de batería (%)",
+              "battery_color": "Color batería"
+            },
+            "description": "Si eliges un sensor, la tira se parte en dos: batería en una mitad y red en la otra, creciendo desde el centro."
+          },
+          "display": {
+            "name": "Aspecto",
+            "data": {
+              "brightness": "Brillo",
+              "background_color": "Color de fondo",
+              "led0_top": "El primer LED está arriba"
+            },
+            "data_description": {
+              "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala.",
+              "led0_top": "Actívalo si la tira entra por arriba."
+            }
+          },
+          "schedule": {
+            "name": "Horario",
+            "data": {
+              "schedule_enabled": "Apagar por horario",
+              "off_time": "Hora de apagado",
+              "on_time": "Hora de encendido"
+            }
+          }
+        }
+      }
+    }
+  }
+}
