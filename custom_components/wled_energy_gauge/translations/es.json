@@ -47,11 +47,13 @@
             "data": {
               "brightness": "Brillo",
               "background_color": "Color de fondo",
-              "led0_top": "El primer LED está arriba"
+              "led0_top": "El primer LED está arriba",
+              "min_update_interval": "Tiempo mínimo entre actualizaciones"
             },
             "data_description": {
               "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala. Valores: 0 = apagado, 1 = el mínimo encendido, 255 = el más brillante. No depende del brillo.",
-              "led0_top": "Actívalo si la tira entra por arriba."
+              "led0_top": "Actívalo si la tira entra por arriba.",
+              "min_update_interval": "Un cambio se muestra al instante, salvo que haga menos de este tiempo de la última actualización. En ese caso, se envían los últimos valores cuando acaba el tiempo. Si no cambia nada, no se envía nada."
             }
           },
           "schedule": {
@@ -109,11 +111,13 @@
             "data": {
               "brightness": "Brillo",
               "background_color": "Color de fondo",
-              "led0_top": "El primer LED está arriba"
+              "led0_top": "El primer LED está arriba",
+              "min_update_interval": "Tiempo mínimo entre actualizaciones"
             },
             "data_description": {
               "background_color": "Todos los LEDs se quedan encendidos con este color tenue para ver la escala. Valores: 0 = apagado, 1 = el mínimo encendido, 255 = el más brillante. No depende del brillo.",
-              "led0_top": "Actívalo si la tira entra por arriba."
+              "led0_top": "Actívalo si la tira entra por arriba.",
+              "min_update_interval": "Un cambio se muestra al instante, salvo que haga menos de este tiempo de la última actualización. En ese caso, se envían los últimos valores cuando acaba el tiempo. Si no cambia nada, no se envía nada."
             }
           },
           "schedule": {

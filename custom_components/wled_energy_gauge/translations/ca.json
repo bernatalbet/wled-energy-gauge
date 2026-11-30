@@ -47,11 +47,13 @@
             "data": {
               "brightness": "Brillantor",
               "background_color": "Color de fons",
-              "led0_top": "El primer LED és a dalt"
+              "led0_top": "El primer LED és a dalt",
+              "min_update_interval": "Temps mínim entre actualitzacions"
             },
             "data_description": {
               "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala. Valors: 0 = apagat, 1 = el mínim, 255 = el més brillant. No depèn de la brillantor.",
-              "led0_top": "Activa-ho si la tira entra per dalt."
+              "led0_top": "Activa-ho si la tira entra per dalt.",
+              "min_update_interval": "Un canvi es mostra a l'instant, tret que faci menys d'aquest temps de l'última actualització. En aquest cas, s'envien els últims valors quan s'acaba el temps. Si no canvia res, no s'envia res."
             }
           },
           "schedule": {
@@ -109,11 +111,13 @@
             "data": {
               "brightness": "Brillantor",
               "background_color": "Color de fons",
-              "led0_top": "El primer LED és a dalt"
+              "led0_top": "El primer LED és a dalt",
+              "min_update_interval": "Temps mínim entre actualitzacions"
             },
             "data_description": {
               "background_color": "Tots els LEDs queden encesos amb aquest color tènue per veure l'escala. Valors: 0 = apagat, 1 = el mínim, 255 = el més brillant. No depèn de la brillantor.",
-              "led0_top": "Activa-ho si la tira entra per dalt."
+              "led0_top": "Activa-ho si la tira entra per dalt.",
+              "min_update_interval": "Un canvi es mostra a l'instant, tret que faci menys d'aquest temps de l'última actualització. En aquest cas, s'envien els últims valors quan s'acaba el temps. Si no canvia res, no s'envia res."
             }
           },
           "schedule": {

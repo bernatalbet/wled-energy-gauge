@@ -3,17 +3,24 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
 import aiohttp
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
-from homeassistant.helpers.debounce import Debouncer
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    callback,
+)
 from homeassistant.helpers.event import (
+    async_call_later,
     async_track_state_change_event,
+    async_track_time_change,
     async_track_time_interval,
 )
 from homeassistant.util import dt as dt_util
@@ -31,6 +38,7 @@ from .const import (
     CONF_IMPORT_COLOR,
     CONF_INVERT,
     CONF_LED0_TOP,
+    CONF_MIN_INTERVAL,
     CONF_OFF_TIME,
     CONF_ON_TIME,
     CONF_SCHEDULE,
@@ -42,9 +50,12 @@ from .wled_client import WledClient
 
 _LOGGER = logging.getLogger(__name__)
 
-# How often the full state is re-sent (recovers from lost messages,
-# WLED reboots and schedule changes).
-RECONCILE_INTERVAL = timedelta(seconds=30)
+# Safety net: how often the full state is re-sent even if nothing changed, in
+# case the WLED rebooted or someone changed it from its app.
+RESEND_INTERVAL = timedelta(minutes=5)
+
+# Seconds to wait after each consecutive failed send (the last one repeats).
+RETRY_DELAYS = (5, 10, 20, 30)
 
 _POWER_FACTORS = {"W": 1.0, "kW": 1000.0, "MW": 1_000_000.0}
 
@@ -69,6 +80,7 @@ class WLEDEnergyGaugeController:
         self, hass: HomeAssistant, entry: ConfigEntry, client: WledClient
     ) -> None:
         self.hass = hass
+        self._entry = entry
         self._client = client
         self._cfg: dict[str, Any] = {**DEFAULTS, **entry.options}
         self._led_count: int | None = None
@@ -76,17 +88,15 @@ class WLEDEnergyGaugeController:
         self._pal = FALLBACK_PAL_COLOR1
         self._last_payload: dict[str, Any] | None = None
         self._last_grid_w: float | None = None
+        self._grid_color = self._cfg[CONF_IMPORT_COLOR]
         self._last_battery: int | None = None
         self._available = True
         self._lock = asyncio.Lock()
-        self._unsubs: list = []
-        self._debouncer = Debouncer(
-            hass,
-            _LOGGER,
-            cooldown=1.0,
-            immediate=True,
-            function=self._async_update_if_changed,
-        )
+        self._stopped = False
+        self._failures = 0
+        self._cancel_hold: CALLBACK_TYPE | None = None
+        self._cancel_retry: CALLBACK_TYPE | None = None
+        self._unsubs: list[CALLBACK_TYPE] = []
 
     # --- lifecycle -----------------------------------------------------
 
@@ -104,30 +114,95 @@ class WLEDEnergyGaugeController:
             async_track_state_change_event(self.hass, tracked, self._handle_change)
         )
         self._unsubs.append(
-            async_track_time_interval(self.hass, self._handle_tick, RECONCILE_INTERVAL)
+            async_track_time_interval(self.hass, self._handle_forced, RESEND_INTERVAL)
         )
+        if self._cfg[CONF_SCHEDULE]:
+            for key in (CONF_ON_TIME, CONF_OFF_TIME):
+                at = dt_util.parse_time(self._cfg[key])
+                if at is None:
+                    continue
+                self._unsubs.append(
+                    async_track_time_change(
+                        self.hass, self._handle_forced, at.hour, at.minute, at.second
+                    )
+                )
         await self.async_update(force=True)
 
     async def async_stop(self) -> None:
+        self._stopped = True
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
-        self._debouncer.async_cancel()
+        self._clear_hold()
+        self._clear_retry()
 
     @callback
     def _handle_change(self, _event: Event[EventStateChangedData]) -> None:
-        self._debouncer.async_schedule_call()
+        if not self._is_waiting:
+            self._request_update(force=False)
 
-    async def _handle_tick(self, _now) -> None:
-        await self.async_update(force=True)
+    @callback
+    def _handle_forced(self, _now: datetime) -> None:
+        self._request_update(force=True)
 
-    async def _async_update_if_changed(self) -> None:
-        await self.async_update(force=False)
+    @callback
+    def _handle_hold_end(self, _now: datetime) -> None:
+        self._cancel_hold = None
+        self._request_update(force=False)
+
+    @callback
+    def _handle_retry(self, _now: datetime) -> None:
+        self._cancel_retry = None
+        self._request_update(force=True)
 
     # --- sending -------------------------------------------------------
+    #
+    # A change is sent at once, and that send starts a hold (the configured
+    # minimum time between updates). Changes during the hold are not queued:
+    # when it ends, the latest values are sent if they differ from the last
+    # ones sent. WLED confirms every message (HTTP), so a failed one is retried
+    # with the values of that moment. Schedule changes, retries and the
+    # periodic resend ignore the hold.
+
+    @property
+    def _is_waiting(self) -> bool:
+        """Whether the end of a hold or a retry will send the latest values."""
+        return self._cancel_hold is not None or self._cancel_retry is not None
+
+    def _clear_hold(self) -> None:
+        if self._cancel_hold:
+            self._cancel_hold()
+            self._cancel_hold = None
+
+    def _clear_retry(self) -> None:
+        if self._cancel_retry:
+            self._cancel_retry()
+            self._cancel_retry = None
+
+    def _start_hold(self) -> None:
+        self._clear_hold()
+        self._cancel_hold = async_call_later(
+            self.hass, self._cfg[CONF_MIN_INTERVAL], self._handle_hold_end
+        )
+
+    def _start_retry(self) -> None:
+        self._clear_retry()
+        delay = RETRY_DELAYS[min(self._failures, len(RETRY_DELAYS) - 1)]
+        self._failures += 1
+        self._cancel_retry = async_call_later(self.hass, delay, self._handle_retry)
+
+    @callback
+    def _request_update(self, force: bool) -> None:
+        # Home Assistant cancels the entry's background tasks when unloading it
+        self._entry.async_create_background_task(
+            self.hass, self.async_update(force), "wled_energy_gauge update"
+        )
 
     async def async_update(self, force: bool) -> None:
         async with self._lock:
+            # A hold or a retry may have started while waiting for the lock
+            if self._stopped or (not force and self._is_waiting):
+                return
             try:
                 if self._led_count is None:
                     await self._async_load_device()
@@ -141,12 +216,19 @@ class WLEDEnergyGaugeController:
                 if self._available:
                     _LOGGER.warning("Cannot reach the WLED: %s", err)
                     self._available = False
+                if not self._stopped:
+                    self._clear_hold()
+                    self._start_retry()
                 return
 
             if not self._available:
                 _LOGGER.info("WLED is reachable again")
                 self._available = True
             self._last_payload = payload
+            self._failures = 0
+            self._clear_retry()
+            if not self._stopped:
+                self._start_hold()
 
     async def _async_load_device(self) -> None:
         info = await self._client.async_info()
@@ -339,7 +421,13 @@ class WLEDEnergyGaugeController:
             grid_pct = 0
         else:
             grid_pct = min(100, round(magnitude / cfg[CONF_CONTRACTED] * 100))
-        grid_color = cfg[CONF_IMPORT_COLOR] if grid_w > 0 else cfg[CONF_EXPORT_COLOR]
+        if grid_pct > 0:
+            self._grid_color = cfg[
+                CONF_IMPORT_COLOR if grid_w > 0 else CONF_EXPORT_COLOR
+            ]
+        # An empty bar keeps its last colour: the colour can't be seen, so a sign
+        # change around zero isn't worth sending
+        grid_color = self._grid_color
 
         top = cfg[CONF_LED0_TOP]
         battery_pct = self._read_battery()

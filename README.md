@@ -47,4 +47,14 @@ No static IP is needed: if your router gives the WLED a new IP, Home Assistant f
 | One signed grid sensor with the opposite sign | The grid power sensor + **Invert sign** |
 | Two positive sensors (import and export) | Import as the grid power sensor + export as the **Export sensor** |
 
+The two-sensor option is for meters that know the direction but report import and export as separate positive values, as many P1/DSMR smart meters do.
+
+A single current clamp that doesn't measure direction isn't supported. Current alone can't tell importing from exporting, so the strip would always show importing. Use a meter that also measures the voltage, such as your inverter's smart meter or a Shelly EM.
+
 Sensors in W or kW are both accepted.
+
+## Updates
+
+The strip is updated only when what it shows changes. **Minimum time between updates** (under *Appearance*, 5 s by default) limits how often that happens: a change is sent at once, and any changes during that time are sent together when it ends, using the latest values.
+
+WLED confirms every update. If one fails, the integration retries it after 5, 10 and 20 seconds, then every 30 seconds. It also re-sends the full state every 5 minutes, in case the WLED restarted or was changed from its app.

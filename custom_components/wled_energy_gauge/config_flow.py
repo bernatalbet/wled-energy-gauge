@@ -29,6 +29,7 @@ from .const import (
     CONF_IMPORT_COLOR,
     CONF_INVERT,
     CONF_LED0_TOP,
+    CONF_MIN_INTERVAL,
     CONF_OFF_TIME,
     CONF_ON_TIME,
     CONF_SCHEDULE,
@@ -114,6 +115,17 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
                         ),
                         vol.Required(CONF_BACKGROUND, default=v[CONF_BACKGROUND]): COLOR,
                         vol.Required(CONF_LED0_TOP, default=v[CONF_LED0_TOP]): BOOL,
+                        vol.Required(
+                            CONF_MIN_INTERVAL, default=v[CONF_MIN_INTERVAL]
+                        ): selector.NumberSelector(
+                            selector.NumberSelectorConfig(
+                                min=1,
+                                max=60,
+                                step=1,
+                                unit_of_measurement="s",
+                                mode=selector.NumberSelectorMode.SLIDER,
+                            )
+                        ),
                     }
                 ),
                 {"collapsed": True},

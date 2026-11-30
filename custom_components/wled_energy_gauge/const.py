@@ -14,6 +14,7 @@ CONF_BATTERY_COLOR = "battery_color"
 CONF_BRIGHTNESS = "brightness"
 CONF_BACKGROUND = "background_color"
 CONF_LED0_TOP = "led0_top"
+CONF_MIN_INTERVAL = "min_update_interval"
 CONF_SCHEDULE = "schedule_enabled"
 CONF_OFF_TIME = "off_time"
 CONF_ON_TIME = "on_time"
@@ -28,6 +29,7 @@ DEFAULTS = {
     CONF_BRIGHTNESS: 120,
     CONF_BACKGROUND: [1, 1, 1],
     CONF_LED0_TOP: False,
+    CONF_MIN_INTERVAL: 5,
     CONF_SCHEDULE: False,
     CONF_OFF_TIME: "23:00:00",
     CONF_ON_TIME: "07:00:00",

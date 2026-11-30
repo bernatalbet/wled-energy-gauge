@@ -47,11 +47,13 @@
             "data": {
               "brightness": "Brightness",
               "background_color": "Background colour",
-              "led0_top": "First LED is at the top"
+              "led0_top": "First LED is at the top",
+              "min_update_interval": "Minimum time between updates"
             },
             "data_description": {
               "background_color": "All LEDs stay lit in this dim colour so you can see the scale. LED levels: 0 = off, 1 = the dimmest possible, 255 = the brightest. Not affected by brightness.",
-              "led0_top": "Enable if the strip is fed from the top."
+              "led0_top": "Enable if the strip is fed from the top.",
+              "min_update_interval": "A change is shown at once, unless the previous update was less than this time ago. In that case the latest values are sent when the time is up. If nothing changes, nothing is sent."
             }
           },
           "schedule": {
@@ -109,11 +111,13 @@
             "data": {
               "brightness": "Brightness",
               "background_color": "Background colour",
-              "led0_top": "First LED is at the top"
+              "led0_top": "First LED is at the top",
+              "min_update_interval": "Minimum time between updates"
             },
             "data_description": {
               "background_color": "All LEDs stay lit in this dim colour so you can see the scale. LED levels: 0 = off, 1 = the dimmest possible, 255 = the brightest. Not affected by brightness.",
-              "led0_top": "Enable if the strip is fed from the top."
+              "led0_top": "Enable if the strip is fed from the top.",
+              "min_update_interval": "A change is shown at once, unless the previous update was less than this time ago. In that case the latest values are sent when the time is up. If nothing changes, nothing is sent."
             }
           },
           "schedule": {
